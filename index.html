@@ -1,5 +1,5 @@
 <!-- ============================================================
-     🌐 صفحة المستخدم — watch.html (النسخة النهائية)
+     🌐 صفحة المستخدم — watch.html (بدون إعلانات)
      ✅ تصميم iPad عريض لجميع المقاسات
      ✅ دعم تلقائي للغات: العربية / English / Türkçe
      ✅ الفيديو داخل الصفحة (YouTube IFrame API)
@@ -8,6 +8,7 @@
      ✅ إعادة تشغيل تلقائية إذا انتهى الفيديو
      ✅ تحويل تلقائي للرابط الأساسي
      ✅ إيقاف المؤقّت عند Pause / مغادرة الصفحة
+     ✅ بدون أي إعلانات
      ✅ المطور: الراعي
      ============================================================ -->
 <!DOCTYPE html>
@@ -318,19 +319,6 @@
     .go-box { display:none; margin-top:10px; animation:pop 0.35s cubic-bezier(0.34,1.56,0.64,1); }
     @keyframes pop { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }
 
-    /* ===== AD SLOTS ===== */
-    .ad-slot {
-      width:100%; margin:12px 0;
-      display:flex; justify-content:center; align-items:center;
-      border-radius:14px; overflow:hidden; min-height:50px;
-    }
-    .ad-slot.top { margin-top:0; margin-bottom:16px; }
-    .ad-slot.bottom { margin-top:16px; margin-bottom:0; }
-    @media (min-width:768px) {
-      .ad-slot.top { margin-bottom:20px; }
-      .ad-slot.bottom { margin-top:20px; }
-    }
-
     /* ===== LOADER ===== */
     .loader {
       position:fixed; inset:0;
@@ -421,20 +409,6 @@
       <p id="brandTagline">شاهد الفيديو 30 ثانية لفتح الرابط</p>
     </div>
 
-    <!-- إعلان علوي -->
-    <div class="ad-slot top">
-      <script>
-        atOptions = {
-          'key' : 'bba1284ed30ea5781eb25d88ffec21d5',
-          'format' : 'iframe',
-          'height' : 50,
-          'width' : 320,
-          'params' : {}
-        };
-      </script>
-      <script src="https://www.highrevenueformat.com/bba1284ed30ea5781eb25d88ffec21d5/invoke.js"></script>
-    </div>
-
     <!-- Instructions -->
     <div class="instructions">
       <div class="badge-icon">📋</div>
@@ -497,12 +471,6 @@
 
     <button class="btn btn-ghost" id="backBtn" style="margin-top:10px;">↩️ رجوع</button>
 
-    <!-- إعلان سفلي -->
-    <div class="ad-slot bottom">
-      <script async="async" data-cfasync="false" src="https://pl29581573.profitableratecpmnetwork.com/272c44df2e38e34bc16b9f80978efab2/invoke.js"></script>
-      <div id="container-272c44df2e38e34bc16b9f80978efab2"></div>
-    </div>
-
     <!-- Developer Credit -->
     <div class="dev-credit">
       <span id="devBy">تطوير</span>
@@ -543,7 +511,6 @@
         backBtn: '↩️ رجوع',
         devBy: 'تطوير',
         loaderTxt: '⏳ جاري التحميل...',
-        // Statuses
         checking: 'جاري فحص الرابط',
         checkingDesc: 'انتظر قليلاً...',
         invalid: 'رابط غير صالح',
@@ -569,7 +536,6 @@
         hintDone: '✅ <b>تم التحقق بنجاح</b> — سيتم تحويلك تلقائياً',
         replaysEnded: 'انتهت الإعادات',
         replaysEndedDesc: 'اضغط تشغيل يدوياً.',
-        // Toasts
         replayToast: '🔁 إعادة تشغيل تلقائي',
         completedToast: '🎉 تم التحقق! سيتم تحويلك تلقائياً...',
         noVideo: '⚠️ لا يوجد فيديو مرتبط',
@@ -674,70 +640,45 @@
       currentLang = lang;
       const dict = I18N[lang];
 
-      // HTML lang & dir
       document.documentElement.lang = lang;
       document.documentElement.dir = dict.dir;
-
-      // Title
       document.title = dict.title;
 
-      // Brand
       $('brandName').textContent = dict.brandName;
       $('brandTagline').textContent = dict.brandTagline;
-
-      // Instructions
       $('instrTitle').textContent = dict.instrTitle;
       $('instrText').innerHTML = dict.instrText;
-
-      // Loading
       $('loadingTxt').textContent = dict.loadingTxt;
       $('loadingSub').textContent = dict.loadingSub;
-
-      // Timer
       $('timerLabel').textContent = dict.timerLabel;
-
-      // Hint
       $('hintText').innerHTML = dict.hintText;
-
-      // Pause badge
       $('pauseBadge').textContent = dict.pauseBadge;
-
-      // Buttons
       $('goBtn').textContent = dict.goBtn;
       $('backBtn').textContent = dict.backBtn;
-
-      // Dev credit
       $('devBy').textContent = dict.devBy;
-
-      // Loader
       $('loaderTxt').textContent = dict.loaderTxt;
 
-      // Active button
       document.querySelectorAll('.lang-switch button').forEach(b => {
         b.classList.toggle('active', b.dataset.lang === lang);
       });
 
-      // Save preference
       try { localStorage.setItem('rai_lang', lang); } catch(e) {}
 
-      // Re-render current status with new language
       if (currentStatusKey) {
         const d = I18N[lang];
-        setStatus(d[currentStatusKey], d[currentStatusKey + 'Desc'], currentStatusIco, currentStatusColor);
+        setStatus(currentStatusKey, currentStatusKey + 'Desc', currentStatusIco, currentStatusColor);
       }
       if (verified) {
         $('hintText').innerHTML = dict.hintDone;
       }
     }
 
-    // Language switch buttons
     document.querySelectorAll('.lang-switch button').forEach(btn => {
       btn.addEventListener('click', () => {
         applyLanguage(btn.dataset.lang);
       });
     });
 
-    // Auto-detect browser language
     function detectLanguage() {
       const saved = (() => { try { return localStorage.getItem('rai_lang'); } catch(e) { return null; } })();
       if (saved && I18N[saved]) return saved;
@@ -780,7 +721,6 @@
     let replayCount = 0;
     let maxReplays = 10;
 
-    // For i18n status re-render
     let currentStatusKey = null;
     let currentStatusIco = '⏳';
     let currentStatusColor = null;
@@ -1037,7 +977,7 @@
     };
     $('backBtn').onclick = () => window.history.back();
 
-    console.log('🛡️ Al-Ra\'i — Final Version | Lang: ' + currentLang);
+    console.log('🛡️ Al-Ra\'i — No Ads Version | Lang: ' + currentLang);
   </script>
 </body>
 </html>
