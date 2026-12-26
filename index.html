@@ -1,21 +1,22 @@
 <!-- ============================================================
-     🌐 صفحة المستخدم — watch.html (إصدار iPad عريض)
-     ✅ تصميم عريض على جميع مقاسات iPad (768px / 820px / 1024px+)
+     🌐 صفحة المستخدم — watch.html (النسخة النهائية)
+     ✅ تصميم iPad عريض لجميع المقاسات
+     ✅ دعم تلقائي للغات: العربية / English / Türkçe
      ✅ الفيديو داخل الصفحة (YouTube IFrame API)
      ✅ بحث ذكي عن الفيديو
      ✅ 30 ثانية مشاهدة إجبارية
-     ✅ إعادة تشغيل تلقائية إذا انتهى الفيديو قبل 30 ثانية
-     ✅ تحويل تلقائي عند انتهاء الوقت
+     ✅ إعادة تشغيل تلقائية إذا انتهى الفيديو
+     ✅ تحويل تلقائي للرابط الأساسي
      ✅ إيقاف المؤقّت عند Pause / مغادرة الصفحة
-     ✅ تعليمات واضحة
+     ✅ المطور: الراعي
      ============================================================ -->
 <!DOCTYPE html>
-<html dir="rtl" lang="ar">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
   <meta name="theme-color" content="#0a84ff">
-  <title>🔐 الراعي — مشاهدة الفيديو</title>
+  <title>🔐 Al-Ra'i — Watch Video</title>
 
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -40,16 +41,13 @@
         radial-gradient(ellipse at 80% 100%, rgba(48,209,88,0.06), transparent 50%);
       display:flex; justify-content:center; align-items:center;
       padding:16px;
-      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
-      direction:rtl; color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Noto Kufi Arabic",sans-serif;
+      color:var(--text);
     }
 
-    /* ====================================================
-       📱 iPad WIDE CONTAINER — جميع المقاسات
-       ==================================================== */
+    /* ===== iPad WIDE CONTAINER ===== */
     .app {
-      width:100%;
-      max-width:640px;
+      width:100%; max-width:640px;
       background:var(--card);
       backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
       border-radius:32px; padding:28px 24px 24px;
@@ -59,33 +57,22 @@
     }
     .app.verified { box-shadow:0 0 0 2px var(--green), 0 12px 40px rgba(48,209,88,0.2); }
 
-    /* iPad Mini (768px) */
     @media (min-width:768px) {
       body { padding:20px; }
-      .app {
-        max-width:960px;
-        padding:34px 32px 28px;
-        border-radius:36px;
-      }
+      .app { max-width:960px; padding:34px 32px 28px; border-radius:36px; }
       .brand h1 { font-size:26px; }
       .brand .logo { width:68px; height:68px; font-size:34px; border-radius:22px; }
       .brand p { font-size:13px; }
     }
-
-    /* iPad Air / Pro (820px+) */
     @media (min-width:820px) {
       .app { max-width:1080px; padding:38px 38px 32px; }
     }
-
-    /* iPad Pro 12.9" (1024px+) */
     @media (min-width:1024px) {
       .app { max-width:1180px; padding:42px 44px 36px; }
     }
 
-    /* ====================================================
-       BRAND
-       ==================================================== */
-    .brand { text-align:center; margin-bottom:20px; }
+    /* ===== BRAND ===== */
+    .brand { text-align:center; margin-bottom:20px; position:relative; }
     .brand .logo {
       width:58px; height:58px; margin:0 auto 10px;
       border-radius:20px;
@@ -93,13 +80,49 @@
       display:flex; align-items:center; justify-content:center;
       font-size:28px;
       box-shadow:0 6px 20px rgba(10,132,255,0.3);
+      position:relative;
+    }
+    .brand .logo::after {
+      content:'';
+      position:absolute; inset:-4px;
+      border-radius:24px;
+      background:linear-gradient(135deg, rgba(10,132,255,0.3), rgba(90,200,250,0.3));
+      z-index:-1;
+      filter:blur(10px);
     }
     .brand h1 { font-size:21px; font-weight:700; letter-spacing:-0.3px; }
     .brand p { font-size:12px; color:var(--muted); margin-top:4px; }
 
-    /* ====================================================
-       INSTRUCTIONS
-       ==================================================== */
+    /* Language switcher (top corner) */
+    .lang-switch {
+      position:absolute;
+      top:0; left:0;
+      display:flex; gap:4px;
+      background:rgba(255,255,255,0.7);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:3px;
+    }
+    .lang-switch button {
+      border:none;
+      background:transparent;
+      font-family:inherit;
+      font-size:11px;
+      font-weight:700;
+      padding:5px 9px;
+      border-radius:9px;
+      cursor:pointer;
+      color:var(--muted);
+      transition:all 0.2s ease;
+    }
+    .lang-switch button.active {
+      background:var(--blue);
+      color:#fff;
+      box-shadow:0 2px 8px rgba(10,132,255,0.3);
+    }
+    .lang-switch button:active { transform:scale(0.94); }
+
+    /* ===== INSTRUCTIONS ===== */
     .instructions {
       display:flex; align-items:center; gap:12px;
       background:linear-gradient(135deg, rgba(10,132,255,0.08), rgba(48,209,88,0.08));
@@ -137,9 +160,7 @@
     }
     .instructions .txt span strong { color:var(--blue); font-weight:700; }
 
-    /* ====================================================
-       STATUS
-       ==================================================== */
+    /* ===== STATUS ===== */
     .status {
       display:flex; align-items:center; gap:10px;
       padding:12px 14px; border-radius:16px;
@@ -159,25 +180,17 @@
     .status .txt b { font-size:13px; font-weight:600; display:block; }
     .status .txt small { font-size:11px; color:var(--muted); display:block; margin-top:2px; }
 
-    /* ====================================================
-       VIDEO PLAYER — wider on iPad
-       ==================================================== */
+    /* ===== VIDEO PLAYER ===== */
     .video-wrap {
-      position:relative;
-      width:100%;
+      position:relative; width:100%;
       aspect-ratio:16/9;
       background:#000;
-      border-radius:20px;
-      overflow:hidden;
+      border-radius:20px; overflow:hidden;
       margin-bottom:16px;
       box-shadow:0 10px 30px rgba(0,0,0,0.15);
     }
-    @media (min-width:768px) {
-      .video-wrap { border-radius:24px; margin-bottom:20px; }
-    }
-    @media (min-width:1024px) {
-      .video-wrap { border-radius:28px; margin-bottom:24px; }
-    }
+    @media (min-width:768px) { .video-wrap { border-radius:24px; margin-bottom:20px; } }
+    @media (min-width:1024px) { .video-wrap { border-radius:28px; margin-bottom:24px; } }
     .video-wrap iframe, .video-wrap > div {
       position:absolute; inset:0;
       width:100%; height:100%;
@@ -190,8 +203,7 @@
       color:#fff; gap:10px;
     }
     .video-wrap .placeholder .play-ico {
-      width:64px; height:64px;
-      border-radius:50%;
+      width:64px; height:64px; border-radius:50%;
       background:rgba(255,255,255,0.15);
       display:flex; align-items:center; justify-content:center;
       font-size:26px;
@@ -199,9 +211,7 @@
     .video-wrap .placeholder .txt { font-size:13px; font-weight:600; opacity:0.9; }
     .video-wrap .placeholder small { font-size:11px; opacity:0.6; }
 
-    /* ====================================================
-       CONTROLS ROW — عمودي على الجوال / أفقي على iPad
-       ==================================================== */
+    /* ===== CONTROLS ROW ===== */
     .controls-row {
       display:grid;
       grid-template-columns:1fr;
@@ -225,12 +235,8 @@
       gap:8px;
     }
     .timer-ring { position:relative; width:130px; height:130px; }
-    @media (min-width:768px) {
-      .timer-ring { width:160px; height:160px; }
-    }
-    @media (min-width:1024px) {
-      .timer-ring { width:190px; height:190px; }
-    }
+    @media (min-width:768px) { .timer-ring { width:160px; height:160px; } }
+    @media (min-width:1024px) { .timer-ring { width:190px; height:190px; } }
     .timer-ring svg { transform:rotate(-90deg); width:100%; height:100%; }
     .timer-ring circle { fill:none; stroke-width:8; stroke-linecap:round; }
     .timer-ring .track { stroke:rgba(60,60,67,0.08); }
@@ -261,18 +267,14 @@
       text-align:center;
     }
     @media (min-width:768px) {
-      .hint-box { text-align:right; gap:10px; }
+      .hint-box { text-align:start; gap:10px; }
     }
     .hint-box .hint {
       font-size:13px; color:var(--muted);
       line-height:1.6;
     }
-    @media (min-width:768px) {
-      .hint-box .hint { font-size:14px; line-height:1.7; }
-    }
-    @media (min-width:1024px) {
-      .hint-box .hint { font-size:15px; }
-    }
+    @media (min-width:768px) { .hint-box .hint { font-size:14px; line-height:1.7; } }
+    @media (min-width:1024px) { .hint-box .hint { font-size:15px; } }
     .hint-box .hint b { color:var(--text); font-weight:600; }
 
     .pause-badge {
@@ -290,9 +292,7 @@
     .pause-badge.show { display:inline-flex; animation:blink 1.4s ease-in-out infinite; }
     @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.55;} }
 
-    /* ====================================================
-       BUTTONS
-       ==================================================== */
+    /* ===== BUTTONS ===== */
     .btn {
       width:100%; padding:15px; border:none; border-radius:16px;
       font-size:15px; font-weight:600; font-family:inherit;
@@ -300,12 +300,8 @@
       gap:8px;
       transition:transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
     }
-    @media (min-width:768px) {
-      .btn { padding:17px; font-size:16px; border-radius:18px; }
-    }
-    @media (min-width:1024px) {
-      .btn { padding:19px; font-size:17px; border-radius:20px; }
-    }
+    @media (min-width:768px) { .btn { padding:17px; font-size:16px; border-radius:18px; } }
+    @media (min-width:1024px) { .btn { padding:19px; font-size:17px; border-radius:20px; } }
     .btn:active { transform:scale(0.97); }
     .btn:disabled { opacity:0.45; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
     .btn-primary { background:var(--blue); color:#fff; box-shadow:0 4px 14px rgba(10,132,255,0.3); }
@@ -315,20 +311,14 @@
       color:#fff; font-size:16px; font-weight:700; padding:17px;
       box-shadow:0 6px 20px rgba(255,159,10,0.35);
     }
-    @media (min-width:768px) {
-      .btn-gold { font-size:17px; padding:19px; }
-    }
-    @media (min-width:1024px) {
-      .btn-gold { font-size:18px; padding:21px; }
-    }
+    @media (min-width:768px) { .btn-gold { font-size:17px; padding:19px; } }
+    @media (min-width:1024px) { .btn-gold { font-size:18px; padding:21px; } }
     .btn + .btn { margin-top:8px; }
 
     .go-box { display:none; margin-top:10px; animation:pop 0.35s cubic-bezier(0.34,1.56,0.64,1); }
     @keyframes pop { from{opacity:0;transform:scale(0.92);} to{opacity:1;transform:scale(1);} }
 
-    /* ====================================================
-       AD SLOTS
-       ==================================================== */
+    /* ===== AD SLOTS ===== */
     .ad-slot {
       width:100%; margin:12px 0;
       display:flex; justify-content:center; align-items:center;
@@ -341,9 +331,7 @@
       .ad-slot.bottom { margin-top:20px; }
     }
 
-    /* ====================================================
-       LOADER
-       ==================================================== */
+    /* ===== LOADER ===== */
     .loader {
       position:fixed; inset:0;
       background:rgba(255,255,255,0.75);
@@ -361,9 +349,7 @@
     @keyframes spin { to{transform:rotate(360deg);} }
     .loader .txt { font-size:14px; font-weight:600; color:var(--text); }
 
-    /* ====================================================
-       TOAST
-       ==================================================== */
+    /* ===== TOAST ===== */
     .toast {
       position:fixed; top:18px; left:50%;
       transform:translateX(-50%) translateY(-120px);
@@ -376,23 +362,63 @@
       pointer-events:none; text-align:center; max-width:90%;
       box-shadow:0 8px 24px rgba(0,0,0,0.2);
     }
-    @media (min-width:768px) {
-      .toast { font-size:14px; padding:14px 24px; }
-    }
+    @media (min-width:768px) { .toast { font-size:14px; padding:14px 24px; } }
     .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
     .toast.ok { background:rgba(48,209,88,0.95); }
     .toast.err { background:rgba(255,69,58,0.95); }
     .toast.warn { background:rgba(255,159,10,0.95); }
+
+    /* ===== DEVELOPER CREDIT ===== */
+    .dev-credit {
+      text-align:center;
+      margin-top:18px;
+      padding-top:14px;
+      border-top:1px solid var(--line);
+      font-size:11px;
+      color:var(--muted);
+      font-weight:500;
+    }
+    @media (min-width:768px) {
+      .dev-credit { font-size:12px; margin-top:22px; padding-top:16px; }
+    }
+    .dev-credit b {
+      color:var(--blue);
+      font-weight:700;
+      display:inline-block;
+      padding:0 4px;
+      background:linear-gradient(135deg, var(--blue), #5ac8fa);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .dev-credit .heart {
+      display:inline-block;
+      color:var(--red);
+      animation:heartbeat 1.4s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform:scale(1); }
+      25% { transform:scale(1.15); }
+      50% { transform:scale(1); }
+      75% { transform:scale(1.1); }
+    }
   </style>
 </head>
 <body>
 
   <div class="app" id="app">
 
+    <!-- Language Switcher -->
+    <div class="lang-switch" id="langSwitch">
+      <button data-lang="ar" class="active">ع</button>
+      <button data-lang="en">EN</button>
+      <button data-lang="tr">TR</button>
+    </div>
+
     <div class="brand">
       <div class="logo">🛡️</div>
-      <h1>الراعي</h1>
-      <p>شاهد الفيديو 30 ثانية لفتح الرابط</p>
+      <h1 id="brandName">الراعي</h1>
+      <p id="brandTagline">شاهد الفيديو 30 ثانية لفتح الرابط</p>
     </div>
 
     <!-- إعلان علوي -->
@@ -409,12 +435,12 @@
       <script src="https://www.highrevenueformat.com/bba1284ed30ea5781eb25d88ffec21d5/invoke.js"></script>
     </div>
 
-    <!-- تعليمات -->
+    <!-- Instructions -->
     <div class="instructions">
       <div class="badge-icon">📋</div>
       <div class="txt">
-        <b>تعليمات مهمة</b>
-        <span>يجب مشاهدة الفيديو <strong>30 ثانية كاملة</strong> بدون إيقاف حتى يتم تحويلك تلقائياً إلى الرابط الذي تريده ♥️</span>
+        <b id="instrTitle">تعليمات مهمة</b>
+        <span id="instrText">يجب مشاهدة الفيديو <strong>30 ثانية كاملة</strong> بدون إيقاف حتى يتم تحويلك تلقائياً ♥️</span>
       </div>
     </div>
 
@@ -431,13 +457,13 @@
     <div class="video-wrap" id="videoWrap">
       <div class="placeholder" id="videoPlaceholder">
         <div class="play-ico">▶️</div>
-        <div class="txt">جاري تحميل الفيديو...</div>
-        <small>من فضلك انتظر</small>
+        <div class="txt" id="loadingTxt">جاري تحميل الفيديو...</div>
+        <small id="loadingSub">من فضلك انتظر</small>
       </div>
       <div id="player"></div>
     </div>
 
-    <!-- Timer + Hint (iPad layout) -->
+    <!-- Timer + Hint -->
     <div class="controls-row">
       <div class="timer-wrap">
         <div class="timer-ring">
@@ -454,14 +480,14 @@
           </svg>
           <div class="timer-center">
             <span class="time" id="timeTxt">00:30</span>
-            <span class="lbl">المتبقي</span>
+            <span class="lbl" id="timerLabel">المتبقي</span>
           </div>
         </div>
       </div>
 
       <div class="hint-box">
         <div class="pause-badge" id="pauseBadge">⏸️ الفيديو متوقف — اضغط تشغيل</div>
-        <p class="hint" id="hint">اضغط <b>▶️ تشغيل الفيديو</b> وابقَ عليه <b>30 ثانية</b> بدون إيقاف</p>
+        <p class="hint" id="hintText">اضغط <b>▶️ تشغيل الفيديو</b> وابقَ عليه <b>30 ثانية</b> بدون إيقاف</p>
       </div>
     </div>
 
@@ -477,11 +503,18 @@
       <div id="container-272c44df2e38e34bc16b9f80978efab2"></div>
     </div>
 
+    <!-- Developer Credit -->
+    <div class="dev-credit">
+      <span id="devBy">تطوير</span>
+      <b>الراعي</b>
+      <span class="heart">♥</span>
+    </div>
+
   </div>
 
   <div class="loader" id="loader">
     <div class="sp"></div>
-    <div class="txt">⏳ جاري التحميل...</div>
+    <div class="txt" id="loaderTxt">⏳ جاري التحميل...</div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -490,6 +523,231 @@
   <script src="https://www.youtube.com/iframe_api"></script>
 
   <script>
+    // ============================================================
+    // 0) i18n — الترجمة التلقائية
+    // ============================================================
+    const I18N = {
+      ar: {
+        dir: 'rtl',
+        title: '🔐 الراعي — مشاهدة الفيديو',
+        brandName: 'الراعي',
+        brandTagline: 'شاهد الفيديو 30 ثانية لفتح الرابط',
+        instrTitle: 'تعليمات مهمة',
+        instrText: 'يجب مشاهدة الفيديو <strong>30 ثانية كاملة</strong> بدون إيقاف حتى يتم تحويلك تلقائياً ♥️',
+        loadingTxt: 'جاري تحميل الفيديو...',
+        loadingSub: 'من فضلك انتظر',
+        timerLabel: 'المتبقي',
+        hintText: 'اضغط <b>▶️ تشغيل الفيديو</b> وابقَ عليه <b>30 ثانية</b> بدون إيقاف',
+        pauseBadge: '⏸️ الفيديو متوقف — اضغط تشغيل',
+        goBtn: '🚀 الذهاب للرابط الأساسي',
+        backBtn: '↩️ رجوع',
+        devBy: 'تطوير',
+        loaderTxt: '⏳ جاري التحميل...',
+        // Statuses
+        checking: 'جاري فحص الرابط',
+        checkingDesc: 'انتظر قليلاً...',
+        invalid: 'رابط غير صالح',
+        invalidDesc: 'لم يتم العثور على المعرف.',
+        expired: 'رابط منتهي',
+        expiredDesc: 'هذا الرابط غير متوفر.',
+        searching: 'جاري البحث عن الفيديو...',
+        searchingDesc: 'جاري البحث الذكي.',
+        found: 'تم إيجاد الفيديو',
+        foundDesc: 'اضغط تشغيل للمتابعة.',
+        notFound: 'لم يتم إيجاد الفيديو',
+        notFoundDesc: 'تعذر العثور على الفيديو.',
+        loading: 'جاري تحميل الفيديو...',
+        loadingDesc: 'انتظر قليلاً...',
+        watching: 'جاري المشاهدة',
+        watchingDesc: 'شاهد الفيديو 30 ثانية بدون إيقاف.',
+        paused: 'الفيديو متوقف',
+        pausedDesc: 'اضغط تشغيل لمتابعة العد.',
+        leftPage: 'غادرت الصفحة',
+        leftPageDesc: 'ارجع للفيديو لإكمال المدة.',
+        completed: 'تم فتح الرابط 🎉',
+        completedDesc: 'شكراً لمشاهدة الفيديو 30 ثانية.',
+        hintDone: '✅ <b>تم التحقق بنجاح</b> — سيتم تحويلك تلقائياً',
+        replaysEnded: 'انتهت الإعادات',
+        replaysEndedDesc: 'اضغط تشغيل يدوياً.',
+        // Toasts
+        replayToast: '🔁 إعادة تشغيل تلقائي',
+        completedToast: '🎉 تم التحقق! سيتم تحويلك تلقائياً...',
+        noVideo: '⚠️ لا يوجد فيديو مرتبط',
+      },
+      en: {
+        dir: 'ltr',
+        title: '🔐 Al-Ra\'i — Watch Video',
+        brandName: 'Al-Ra\'i',
+        brandTagline: 'Watch the video for 30 seconds to unlock the link',
+        instrTitle: 'Important Instructions',
+        instrText: 'You must watch the video for <strong>30 full seconds</strong> without pausing until you are automatically redirected ♥️',
+        loadingTxt: 'Loading video...',
+        loadingSub: 'Please wait',
+        timerLabel: 'Remaining',
+        hintText: 'Press <b>▶️ Play Video</b> and stay on it for <b>30 seconds</b> without pausing',
+        pauseBadge: '⏸️ Video paused — press play',
+        goBtn: '🚀 Go to Main Link',
+        backBtn: '↩️ Back',
+        devBy: 'Developed by',
+        loaderTxt: '⏳ Loading...',
+        checking: 'Checking link',
+        checkingDesc: 'Please wait...',
+        invalid: 'Invalid link',
+        invalidDesc: 'ID not found.',
+        expired: 'Expired link',
+        expiredDesc: 'This link is not available.',
+        searching: 'Searching for video...',
+        searchingDesc: 'Smart search in progress.',
+        found: 'Video found',
+        foundDesc: 'Press play to continue.',
+        notFound: 'Video not found',
+        notFoundDesc: 'Could not find the video.',
+        loading: 'Loading video...',
+        loadingDesc: 'Please wait...',
+        watching: 'Watching',
+        watchingDesc: 'Watch the video for 30 seconds without pausing.',
+        paused: 'Video paused',
+        pausedDesc: 'Press play to continue counting.',
+        leftPage: 'You left the page',
+        leftPageDesc: 'Return to the video to complete the duration.',
+        completed: 'Link unlocked 🎉',
+        completedDesc: 'Thanks for watching the video for 30 seconds.',
+        hintDone: '✅ <b>Verification complete</b> — redirecting automatically',
+        replaysEnded: 'Replays ended',
+        replaysEndedDesc: 'Press play manually.',
+        replayToast: '🔁 Auto-replaying',
+        completedToast: '🎉 Verified! Redirecting automatically...',
+        noVideo: '⚠️ No video linked',
+      },
+      tr: {
+        dir: 'ltr',
+        title: '🔐 Al-Ra\'i — Videoyu İzle',
+        brandName: 'Al-Ra\'i',
+        brandTagline: 'Bağlantıyı açmak için videoyu 30 saniye izleyin',
+        instrTitle: 'Önemli Talimatlar',
+        instrText: 'Otomatik olarak yönlendirilene kadar videoyu <strong>30 tam saniye</strong> duraklatmadan izlemelisiniz ♥️',
+        loadingTxt: 'Video yükleniyor...',
+        loadingSub: 'Lütfen bekleyin',
+        timerLabel: 'Kalan',
+        hintText: '<b>▶️ Videoyu Oynat</b> düğmesine basın ve <b>30 saniye</b> duraklatmadan izleyin',
+        pauseBadge: '⏸️ Video duraklatıldı — oynat',
+        goBtn: '🚀 Ana Bağlantıya Git',
+        backBtn: '↩️ Geri',
+        devBy: 'Geliştiren',
+        loaderTxt: '⏳ Yükleniyor...',
+        checking: 'Bağlantı kontrol ediliyor',
+        checkingDesc: 'Lütfen bekleyin...',
+        invalid: 'Geçersiz bağlantı',
+        invalidDesc: 'Kimlik bulunamadı.',
+        expired: 'Süresi dolmuş bağlantı',
+        expiredDesc: 'Bu bağlantı mevcut değil.',
+        searching: 'Video aranıyor...',
+        searchingDesc: 'Akıllı arama yapılıyor.',
+        found: 'Video bulundu',
+        foundDesc: 'Devam etmek için oynatın.',
+        notFound: 'Video bulunamadı',
+        notFoundDesc: 'Video bulunamadı.',
+        loading: 'Video yükleniyor...',
+        loadingDesc: 'Lütfen bekleyin...',
+        watching: 'İzleniyor',
+        watchingDesc: 'Videoyu 30 saniye duraklatmadan izleyin.',
+        paused: 'Video duraklatıldı',
+        pausedDesc: 'Saymaya devam etmek için oynatın.',
+        leftPage: 'Sayfadan ayrıldınız',
+        leftPageDesc: 'Süreyi tamamlamak için videoya dönün.',
+        completed: 'Bağlantı açıldı 🎉',
+        completedDesc: 'Videoyu 30 saniye izlediğiniz için teşekkürler.',
+        hintDone: '✅ <b>Doğrulama tamamlandı</b> — otomatik yönlendiriliyor',
+        replaysEnded: 'Tekrarlar bitti',
+        replaysEndedDesc: 'Manuel olarak oynatın.',
+        replayToast: '🔁 Otomatik tekrar',
+        completedToast: '🎉 Doğrulandı! Otomatik yönlendiriliyor...',
+        noVideo: '⚠️ Bağlantılı video yok',
+      }
+    };
+
+    let currentLang = 'ar';
+    const T = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+
+    function applyLanguage(lang) {
+      if (!I18N[lang]) lang = 'ar';
+      currentLang = lang;
+      const dict = I18N[lang];
+
+      // HTML lang & dir
+      document.documentElement.lang = lang;
+      document.documentElement.dir = dict.dir;
+
+      // Title
+      document.title = dict.title;
+
+      // Brand
+      $('brandName').textContent = dict.brandName;
+      $('brandTagline').textContent = dict.brandTagline;
+
+      // Instructions
+      $('instrTitle').textContent = dict.instrTitle;
+      $('instrText').innerHTML = dict.instrText;
+
+      // Loading
+      $('loadingTxt').textContent = dict.loadingTxt;
+      $('loadingSub').textContent = dict.loadingSub;
+
+      // Timer
+      $('timerLabel').textContent = dict.timerLabel;
+
+      // Hint
+      $('hintText').innerHTML = dict.hintText;
+
+      // Pause badge
+      $('pauseBadge').textContent = dict.pauseBadge;
+
+      // Buttons
+      $('goBtn').textContent = dict.goBtn;
+      $('backBtn').textContent = dict.backBtn;
+
+      // Dev credit
+      $('devBy').textContent = dict.devBy;
+
+      // Loader
+      $('loaderTxt').textContent = dict.loaderTxt;
+
+      // Active button
+      document.querySelectorAll('.lang-switch button').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === lang);
+      });
+
+      // Save preference
+      try { localStorage.setItem('rai_lang', lang); } catch(e) {}
+
+      // Re-render current status with new language
+      if (currentStatusKey) {
+        const d = I18N[lang];
+        setStatus(d[currentStatusKey], d[currentStatusKey + 'Desc'], currentStatusIco, currentStatusColor);
+      }
+      if (verified) {
+        $('hintText').innerHTML = dict.hintDone;
+      }
+    }
+
+    // Language switch buttons
+    document.querySelectorAll('.lang-switch button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyLanguage(btn.dataset.lang);
+      });
+    });
+
+    // Auto-detect browser language
+    function detectLanguage() {
+      const saved = (() => { try { return localStorage.getItem('rai_lang'); } catch(e) { return null; } })();
+      if (saved && I18N[saved]) return saved;
+      const nav = (navigator.language || navigator.userLanguage || 'ar').toLowerCase();
+      if (nav.startsWith('ar')) return 'ar';
+      if (nav.startsWith('tr')) return 'tr';
+      if (nav.startsWith('en')) return 'en';
+      return 'ar';
+    }
+
     // ============================================================
     // 1) Firebase
     // ============================================================
@@ -522,6 +780,11 @@
     let replayCount = 0;
     let maxReplays = 10;
 
+    // For i18n status re-render
+    let currentStatusKey = null;
+    let currentStatusIco = '⏳';
+    let currentStatusColor = null;
+
     const $ = id => document.getElementById(id);
 
     // ============================================================
@@ -535,11 +798,15 @@
       t._t = setTimeout(() => t.className = 'toast', 3200);
     }
 
-    function setStatus(title, desc, ico, color) {
-      $('sTitle').textContent = title;
-      $('sDesc').textContent = desc;
+    function setStatus(key, descKey, ico, color) {
+      const dict = I18N[currentLang] || I18N.ar;
+      $('sTitle').textContent = dict[key] || key;
+      $('sDesc').textContent = dict[descKey] || descKey;
       $('sIco').textContent = ico;
       $('status').style.borderColor = color || 'var(--line)';
+      currentStatusKey = key;
+      currentStatusIco = ico;
+      currentStatusColor = color;
     }
 
     function extractVideoId(url) {
@@ -570,9 +837,7 @@
         if (json.items && json.items.length > 0 && json.items[0].id?.videoId) {
           return json.items[0].id.videoId;
         }
-      } catch (e) {
-        console.warn('Search API failed:', e);
-      }
+      } catch (e) { console.warn('Search API failed:', e); }
       return null;
     }
 
@@ -612,10 +877,7 @@
     }
 
     function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
     }
 
     function completeWatch() {
@@ -625,20 +887,18 @@
       verified = true;
       $('app').classList.add('verified');
       $('pauseBadge').classList.remove('show');
-      setStatus('تم فتح الرابط 🎉', 'شكراً لمشاهدة الفيديو 30 ثانية.', '🎉', 'var(--green)');
+      setStatus('completed', 'completedDesc', '🎉', 'var(--green)');
       $('goBox').style.display = 'block';
-      $('hint').innerHTML = '✅ <b>تم التحقق بنجاح</b> — سيتم تحويلك تلقائياً';
+      $('hintText').innerHTML = T('hintDone');
 
       if (code) {
         DB.ref('links/' + code + '/completed').transaction(v => (v || 0) + 1);
       }
 
-      toast('🎉 تم التحقق! سيتم تحويلك تلقائياً...', 'ok');
+      toast(T('completedToast'), 'ok');
 
       setTimeout(() => {
-        if (verified && mainUrl) {
-          window.location.href = mainUrl;
-        }
+        if (verified && mainUrl) window.location.href = mainUrl;
       }, 1200);
     }
 
@@ -649,16 +909,11 @@
 
     window.onYouTubeIframeAPIReady = function() {
       playerReady = true;
-      if (pendingVideoId) {
-        initPlayer(pendingVideoId);
-      }
+      if (pendingVideoId) initPlayer(pendingVideoId);
     };
 
     function initPlayer(vid) {
-      if (!playerReady) {
-        pendingVideoId = vid;
-        return;
-      }
+      if (!playerReady) { pendingVideoId = vid; return; }
       $('videoPlaceholder').style.display = 'none';
 
       player = new YT.Player('player', {
@@ -675,14 +930,12 @@
           origin: window.location.origin
         },
         events: {
-          onReady: (e) => {
-            e.target.playVideo();
-          },
+          onReady: (e) => { e.target.playVideo(); },
           onStateChange: (e) => {
             if (e.data === 1) {
               isPlaying = true;
               $('pauseBadge').classList.remove('show');
-              setStatus('جاري المشاهدة', 'شاهد الفيديو 30 ثانية بدون إيقاف.', '👀', 'var(--blue)');
+              setStatus('watching', 'watchingDesc', '👀', 'var(--blue)');
               startTimer();
             } else if (e.data === 0) {
               if (!verified && remaining > 0) {
@@ -690,17 +943,17 @@
                   replayCount++;
                   player.seekTo(0);
                   player.playVideo();
-                  toast(`🔁 إعادة تشغيل تلقائي (${replayCount})`, 'warn');
+                  toast(`${T('replayToast')} (${replayCount})`, 'warn');
                 } else {
                   isPlaying = false;
-                  setStatus('انتهت الإعادات', 'اضغط تشغيل يدوياً.', '⚠️', 'var(--amber)');
+                  setStatus('replaysEnded', 'replaysEndedDesc', '⚠️', 'var(--amber)');
                 }
               }
             } else {
               isPlaying = false;
               if (!verified && remaining > 0) {
                 $('pauseBadge').classList.add('show');
-                setStatus('الفيديو متوقف', 'اضغط تشغيل لمتابعة العد.', '⏸️', 'var(--amber)');
+                setStatus('paused', 'pausedDesc', '⏸️', 'var(--amber)');
               }
             }
           }
@@ -716,7 +969,7 @@
         pageVisible = false;
         if (isPlaying && !verified) {
           $('pauseBadge').classList.add('show');
-          setStatus('غادرت الصفحة', 'ارجع للفيديو لإكمال المدة.', '⏸️', 'var(--amber)');
+          setStatus('leftPage', 'leftPageDesc', '⏸️', 'var(--amber)');
         }
       } else {
         pageVisible = true;
@@ -724,30 +977,29 @@
     });
 
     window.addEventListener('blur', () => {
-      if (isPlaying && !verified) {
-        $('pauseBadge').classList.add('show');
-      }
+      if (isPlaying && !verified) $('pauseBadge').classList.add('show');
     });
 
     window.addEventListener('focus', () => {
-      if (isPlaying && !verified) {
-        $('pauseBadge').classList.remove('show');
-      }
+      if (isPlaying && !verified) $('pauseBadge').classList.remove('show');
     });
 
     // ============================================================
-    // 8) تحميل الرابط من Firebase
+    // 8) تهيئة
     // ============================================================
+    applyLanguage(detectLanguage());
+
     const params = new URLSearchParams(window.location.search);
     code = params.get('id');
     renderTimer(DURATION);
 
     if (!code) {
-      setStatus('رابط غير صالح', 'لم يتم العثور على المعرف.', '❌', 'var(--red)');
+      setStatus('invalid', 'invalidDesc', '❌', 'var(--red)');
     } else {
+      setStatus('checking', 'checkingDesc', '⏳', 'var(--blue)');
       DB.ref('links/' + code).once('value', snap => {
         if (!snap.exists()) {
-          setStatus('رابط منتهي', 'هذا الرابط غير متوفر.', '❌', 'var(--red)');
+          setStatus('expired', 'expiredDesc', '❌', 'var(--red)');
           return;
         }
 
@@ -756,36 +1008,36 @@
         videoId = data.videoId || extractVideoId(data.youtubeUrl);
 
         if (!videoId) {
-          setStatus('جاري البحث عن الفيديو...', 'جاري البحث الذكي.', '🔍', 'var(--blue)');
+          setStatus('searching', 'searchingDesc', '🔍', 'var(--blue)');
           const query = data.youtubeUrl || data.title || '';
           searchYouTubeVideo(query).then(foundId => {
             if (foundId) {
               videoId = foundId;
               DB.ref('links/' + code + '/videoId').set(foundId);
               initPlayer(foundId);
-              setStatus('تم إيجاد الفيديو', 'اضغط تشغيل للمتابعة.', '🔓', 'var(--blue)');
+              setStatus('found', 'foundDesc', '🔓', 'var(--blue)');
             } else {
-              setStatus('لم يتم إيجاد الفيديو', 'تعذر العثور على الفيديو.', '❌', 'var(--red)');
+              setStatus('notFound', 'notFoundDesc', '❌', 'var(--red)');
             }
           });
           return;
         }
 
         DB.ref('links/' + code + '/visits').transaction(v => (v || 0) + 1);
-        setStatus('جاري تحميل الفيديو...', 'انتظر قليلاً...', '⏳', 'var(--blue)');
+        setStatus('loading', 'loadingDesc', '⏳', 'var(--blue)');
         initPlayer(videoId);
       });
     }
 
     // ============================================================
-    // 9) زر الرابط الأساسي
+    // 9) أزرار
     // ============================================================
     $('goBtn').onclick = () => {
       if (verified && mainUrl) window.location.href = mainUrl;
     };
     $('backBtn').onclick = () => window.history.back();
 
-    console.log('🛡️ الراعي — إصدار iPad العريض');
+    console.log('🛡️ Al-Ra\'i — Final Version | Lang: ' + currentLang);
   </script>
 </body>
 </html>
